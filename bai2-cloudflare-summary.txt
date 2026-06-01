@@ -1,0 +1,12 @@
+Vai trò của Cloudflare trong hệ thống:
+- Cloudflare đứng ở đâu trong hệ thống của mình?
+	+ Cloudflare đứng giữa user/browser và Server gốc (Ubuntu Server)
+	+ Khi người dùng truy cập vào domain/subdomain, DNS sẽ phân giải ra IP của cloudflare thay vì IP thật của server
+- Cloudflare làm nhiệm vụ gì?
+	+ Phân giải domain/subdomain
+	+ Lọc request, ngăn chặn các request độc hại, các cuộc tấn công vào server gốc
+	+ Lưu trữ tạm thời các file tĩnh tại các máy chủ gần người dùng nhất, giảm tải cho Ubuntu server, tăng tốc độ load trang
+	+ Quản lý SSL/TLS
+- Vì sao không nên để lộ origin IP?
+	+ Dễ bị lộ dữ liệu (Source code, Database,...)
+	+ Dễ bị tấn công trực tiếp gây sập server
