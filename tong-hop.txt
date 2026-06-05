@@ -1,0 +1,43 @@
+Phần 1: Hệ thống hiện tại của em bao gồm:
+- Server: Ubuntu Server
+- Service: mysqldb và springboot_app
+- Port: port 1433 cho container của service mysqldb và 8000 cho container của service springboot_app
+- nginx: đóng vai trò reverse proxy và springboot_app
+- Domain: nct0107.io.vn
+Phần 2: Luồng truy cập hệ thống:
+- Request đi qua đâu:
+  1. Trình duyệt gửi Request -> Cloudflare DNS giải mã tên miền thành IP của Cloudflare.
+  2. Request đi qua mạng Internet -> Port 80/443 của Cloudflare Proxy.
+  3. Cloudflare chuyển tiếp Request về địa chỉ IP Public của Server.
+
+- Nginx route vào đâu:
+  1. Nginx tại Server tiếp nhận Request từ cổng 80/443.
+  2. Nginx đọc cấu hình block server, thực hiện Reverse Proxy (proxy_pass).
+  3. Nginx route request vào cổng 8000 của Server .
+  4. Docker nhận traffic ở cổng 8000 và đẩy vào cổng 8000 bên trong Container "springboot_app" để xử lý và trả kết quả về cho User
+ 
+- App gọi gì phía sau (Backend Connections):
+  1. Xử lý Logic nghiệp vụ: Sau khi nhận Request từ Nginx, Java App (Spring Boot/Tomcat) sẽ xử lý dữ liệu.
+  2. Gọi Database: App kết nối tới SQL server.
+  3. Gọi Bộ nhớ đệm (Cache - nếu có): App gọi sang Redis để lấy dữ liệu nhanh, giảm tải cho Database.
+  4. Trả kết quả: Sau khi nhận đủ dữ liệu từ phía sau, App đóng gói thành mã HTML và truyền ngược lại theo luồng
+Phần 3: Quy trình deploy hiện tại:
+- Em đang deploy kiểu gì:
++ Hiện tại em deploy thủ công trực tiếp trên server qua các bước: ssh vào server -> pull code từ git -> xử lí code -> đưa sản phẩm lên internet
+- Đã có script chưa: chưa có script tự động hóa
+- Đã có các bước verify chưa: đã có các bước verify nhưng chưa tự động hóa
+PHẦN 4 – ÍT NHẤT 5 RỦI RO KỸ THUẬT
+1. Lộ IP gốc (Lộ Origin): 
+    Nếu cấu hình DNS trên Cloudflare hoặc cấu hình Nginx không chặt chẽ, hacker có thể quét ra IP thật của Server để tấn công trực tiếp, bỏ qua lớp bảo vệ Cloudflare.
+2. Public Database ra ngoài Internet:
+    Container Database map port thẳng ra ngoài, hacker có thể thực hiện tấn công để đánh cắp dữ liệu.
+3. Deploy tay dễ quên bước
+    Quá trình gõ lệnh thủ công rất dễ xảy ra sai sót cấu hình, quên bật cổng, quên cấu hình biến môi trường, hoặc gõ sai tên Container dẫn đến gián đoạn dịch vụ.
+4. Thiếu cơ chế tự động Rollback:
+    Khi phiên bản mới gặp lỗi nghiêm trọng sau khi deploy, hệ thống không thể tự quay về phiên bản ổn định trước đó ngay lập tức mà phải mất thời gian kỹ sư vào xóa container, chạy lại bản cũ thủ công.
+5. Thiếu hệ thống quản lý Log và Giám sát 
+    Hệ thống hiện tại chỉ xem được log cục bộ bằng lệnh `docker logs`. Khi server quá tải hoặc treo, không có hệ thống cảnh báo tự động gửi về cho đội ngũ vận hành.
+PHẦN 5 – 3 VIỆC EM SẼ ƯU TIÊN CẢI THIỆN
+1. Tự động hóa công việc deploy bằng script
+2. Ẩn port không cần thiết để tăng bảo mật hệ thống
+3. Thêm cơ chế tự động rollback

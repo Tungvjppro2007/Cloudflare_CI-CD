@@ -1,0 +1,18 @@
+Bước 1: Kiểm tra source code
+Bước 2: Build image
+- docker build -t [tên] [vị trí]
+Bước 3: Chạy lại stack
+- ssh vào server
+- backup dữ liệu
+- cập nhật file cấu hình: cập nhật file .env và docker-compose.yml
+- khởi động lại container: docker compose up -d --build 
+Bước 4: Kiểm tra container
+- docker ps / docker compose ps
+Bước 5: Kiểm tra log
+- docker logs [tên service]
+Bước 6: Kiểm tra response
+- curl http://localhost:[port]
+Bước 7: Kiểm tra nginx/domain
+- Kiểm tra cấu hình nginx: nginx -t / systemctl status nginx
+- Kiểm tra log nginx nếu lỗi: tail -f /var/log/nginx/error.log
+- Kiểm tra domain: truy cập domain trên trình duyệt

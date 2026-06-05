@@ -1,0 +1,14 @@
+Bước 1: Kiểm tra container
+- docker ps
+Bước 2: Kiểm tra log
+- docker logs [tên service]
+Bước 3: Kiểm tra port
+- Có thể kiểm tra các container port ngay tại docker ps hoặc tất cả các port đang mở bằng lệnh: ss -tuln
+Bước 4: Kiểm tra app response
+- curl http://localhost:[port] hoặc curl http://domain_web
+Bước 5: Kiểm tra nginx route
+- Kiểm tra nginx có chạy ổn định không: nginx -t
+- Kiểm tra cấu hình nginx: cat /etc/nginx/sites-enabled/default
+- Kiểm tra log nginx: 
++ Log lỗi: sudo tail -f /var/log/nginx/error.log
++ Log truy cập: sudo tail -f /var/log/nginx/access.log
